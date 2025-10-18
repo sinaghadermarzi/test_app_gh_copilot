@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}About - Flask Task Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0"><i class="fas fa-info-circle"></i> About This App</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4><i class="fas fa-flask"></i> Flask Task Manager</h4>
+                        <p class="lead">A simple, elegant task management web application built with Flask.</p>
+                        
+                        <h5><i class="fas fa-star"></i> Features</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Create, read, update, and delete tasks</li>
+                            <li><i class="fas fa-check text-success"></i> Mark tasks as completed</li>
+                            <li><i class="fas fa-check text-success"></i> RESTful API endpoints</li>
+                            <li><i class="fas fa-check text-success"></i> Responsive Bootstrap UI</li>
+                            <li><i class="fas fa-check text-success"></i> Interactive JavaScript functionality</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-code"></i> Technologies Used</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <span class="badge bg-primary mb-2">Python 3.11</span><br>
+                                <span class="badge bg-success mb-2">Flask 2.3</span><br>
+                                <span class="badge bg-info mb-2">Bootstrap 5</span><br>
+                            </div>
+                            <div class="col-6">
+                                <span class="badge bg-warning mb-2">JavaScript</span><br>
+                                <span class="badge bg-secondary mb-2">Font Awesome</span><br>
+                                <span class="badge bg-dark mb-2">Jinja2</span><br>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4"><i class="fas fa-link"></i> API Endpoints</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-success">GET</span></td>
+                                        <td>/api/tasks</td>
+                                        <td>Get all tasks</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-primary">POST</span></td>
+                                        <td>/api/tasks</td>
+                                        <td>Create new task</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-warning">PUT</span></td>
+                                        <td>/api/tasks/:id</td>
+                                        <td>Update task</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-danger">DELETE</span></td>
+                                        <td>/api/tasks/:id</td>
+                                        <td>Delete task</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <h5><i class="fas fa-rocket"></i> Development Container</h5>
+                        <p>This application is designed to run in a Linux development container with:</p>
+                        <ul>
+                            <li>Python 3.11 runtime</li>
+                            <li>Flask development server with hot reload</li>
+                            <li>VS Code extensions for Python development</li>
+                            <li>Automatic dependency installation</li>
+                            <li>Port forwarding for local access</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted text-center">
+                <small>Built with ❤️ using Flask and Bootstrap</small>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Tasks
+            </a>
+            <a href="/health" class="btn btn-outline-secondary" target="_blank">
+                <i class="fas fa-heartbeat"></i> Health Check
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

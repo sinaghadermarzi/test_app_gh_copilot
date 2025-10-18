@@ -1,0 +1,51 @@
+{
+  "name": "Flask Development Container",
+  "image": "python:3.11-slim",
+  
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  "forwardPorts": [5000],
+
+  // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": "pip install --user -r requirements.txt",
+
+  // Configure tool-specific properties.
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.flake8",
+        "ms-python.autopep8",
+        "ms-python.pylint",
+        "ms-toolsai.jupyter",
+        "formulahendry.code-runner",
+        "ms-vscode.vscode-json"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": true,
+        "python.formatting.autopep8Path": "/usr/local/bin/autopep8",
+        "python.formatting.provider": "autopep8",
+        "python.terminal.activateEnvironment": false
+      }
+    }
+  },
+
+  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  "remoteUser": "root",
+
+  // Set environment variables
+  "containerEnv": {
+    "FLASK_ENV": "development",
+    "FLASK_DEBUG": "1"
+  },
+
+  // Install additional system packages
+  "onCreateCommand": "apt-get update && apt-get install -y curl wget git vim"
+}

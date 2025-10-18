@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  flask-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - FLASK_APP=app.py
+    working_dir: /app
+    command: python app.py
+
+  # Optional: Add a database service for future expansion
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
