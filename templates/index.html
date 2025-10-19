@@ -26,8 +26,9 @@
                                     </small>
                                 </div>
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" 
+                                    <input class="form-check-input task-checkbox" type="checkbox" 
                                            id="task{{ task.id }}" 
+                                           data-task-id="{{ task.id }}"
                                            {% if task.completed %}checked{% endif %}>
                                     <label class="form-check-label" for="task{{ task.id }}">
                                         {% if task.completed %}
@@ -90,6 +91,44 @@
 
 {% block scripts %}
 <script>
+// Handle checkbox changes for task completion
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.task-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const taskId = this.getAttribute('data-task-id');
+            const completed = this.checked;
+            
+            // Update task completion status via API
+            fetch(`/api/tasks/${taskId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ completed: completed })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    // Revert checkbox state on error
+                    this.checked = !completed;
+                } else {
+                    // Refresh page to update UI
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update task');
+                // Revert checkbox state on error
+                this.checked = !completed;
+            });
+        });
+    });
+});
+
 // Add task functionality
 document.getElementById('addTaskForm').addEventListener('submit', function(e) {
     e.preventDefault();

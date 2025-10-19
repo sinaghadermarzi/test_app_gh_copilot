@@ -1,24 +1,90 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, g
 from datetime import datetime
 import os
+import sqlite3
+from pathlib import Path
 
 app = Flask(__name__)
 
-# Sample data for demonstration
-tasks = [
-    {"id": 1, "title": "Learn Flask", "completed": True, "created_at": "2025-10-17"},
-    {"id": 2, "title": "Build a web app", "completed": False, "created_at": "2025-10-17"},
-    {"id": 3, "title": "Deploy to production", "completed": False, "created_at": "2025-10-17"}
-]
+# Path to the SQLite database file
+DATABASE = Path(__file__).parent / 'tasks.db'
+
+def get_db():
+    """Get database connection"""
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+        db.row_factory = sqlite3.Row  # This enables column access by name
+    return db
+
+@app.teardown_appcontext
+def close_connection(exception):
+    """Close database connection at the end of request"""
+    db = getattr(g, '_database', None)
+    if db is not None:
+        db.close()
+
+def init_db():
+    """Initialize the database with schema"""
+    with app.app_context():
+        db = get_db()
+        cursor = db.cursor()
+        
+        # Create tasks table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                completed INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+        ''')
+        
+        # Check if table is empty and add default tasks
+        cursor.execute('SELECT COUNT(*) FROM tasks')
+        count = cursor.fetchone()[0]
+        
+        if count == 0:
+            # Insert default sample tasks
+            default_tasks = [
+                ("Learn Flask", 1, "2025-10-17"),
+                ("Build a web app", 0, "2025-10-17"),
+                ("Deploy to production", 0, "2025-10-17")
+            ]
+            cursor.executemany(
+                'INSERT INTO tasks (title, completed, created_at) VALUES (?, ?, ?)',
+                default_tasks
+            )
+        
+        db.commit()
+
+def dict_from_row(row):
+    """Convert sqlite3.Row to dictionary"""
+    return {
+        'id': row['id'],
+        'title': row['title'],
+        'completed': bool(row['completed']),
+        'created_at': row['created_at']
+    }
 
 @app.route('/')
 def index():
     """Home page with task list"""
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute('SELECT * FROM tasks ORDER BY id')
+    rows = cursor.fetchall()
+    tasks = [dict_from_row(row) for row in rows]
     return render_template('index.html', tasks=tasks)
 
 @app.route('/api/tasks', methods=['GET'])
 def get_tasks():
     """API endpoint to get all tasks"""
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute('SELECT * FROM tasks ORDER BY id')
+    rows = cursor.fetchall()
+    tasks = [dict_from_row(row) for row in rows]
     return jsonify(tasks)
 
 @app.route('/api/tasks', methods=['POST'])
@@ -29,14 +95,22 @@ def create_task():
     if not data or 'title' not in data:
         return jsonify({'error': 'Title is required'}), 400
     
-    new_task = {
-        'id': len(tasks) + 1,
-        'title': data['title'],
-        'completed': False,
-        'created_at': datetime.now().strftime('%Y-%m-%d')
-    }
+    db = get_db()
+    cursor = db.cursor()
     
-    tasks.append(new_task)
+    created_at = datetime.now().strftime('%Y-%m-%d')
+    cursor.execute(
+        'INSERT INTO tasks (title, completed, created_at) VALUES (?, ?, ?)',
+        (data['title'], 0, created_at)
+    )
+    db.commit()
+    
+    # Get the newly created task
+    task_id = cursor.lastrowid
+    cursor.execute('SELECT * FROM tasks WHERE id = ?', (task_id,))
+    row = cursor.fetchone()
+    new_task = dict_from_row(row)
+    
     return jsonify(new_task), 201
 
 @app.route('/api/tasks/<int:task_id>', methods=['PUT'])
@@ -44,27 +118,59 @@ def update_task(task_id):
     """API endpoint to update a task"""
     data = request.get_json()
     
-    task = next((t for t in tasks if t['id'] == task_id), None)
-    if not task:
+    db = get_db()
+    cursor = db.cursor()
+    
+    # Check if task exists
+    cursor.execute('SELECT * FROM tasks WHERE id = ?', (task_id,))
+    row = cursor.fetchone()
+    
+    if not row:
         return jsonify({'error': 'Task not found'}), 404
     
-    if 'title' in data:
-        task['title'] = data['title']
-    if 'completed' in data:
-        task['completed'] = data['completed']
+    # Update task fields
+    if 'title' in data and 'completed' in data:
+        cursor.execute(
+            'UPDATE tasks SET title = ?, completed = ? WHERE id = ?',
+            (data['title'], int(data['completed']), task_id)
+        )
+    elif 'title' in data:
+        cursor.execute(
+            'UPDATE tasks SET title = ? WHERE id = ?',
+            (data['title'], task_id)
+        )
+    elif 'completed' in data:
+        cursor.execute(
+            'UPDATE tasks SET completed = ? WHERE id = ?',
+            (int(data['completed']), task_id)
+        )
     
-    return jsonify(task)
+    db.commit()
+    
+    # Get updated task
+    cursor.execute('SELECT * FROM tasks WHERE id = ?', (task_id,))
+    row = cursor.fetchone()
+    updated_task = dict_from_row(row)
+    
+    return jsonify(updated_task)
 
 @app.route('/api/tasks/<int:task_id>', methods=['DELETE'])
 def delete_task(task_id):
     """API endpoint to delete a task"""
-    global tasks
-    task = next((t for t in tasks if t['id'] == task_id), None)
+    db = get_db()
+    cursor = db.cursor()
     
-    if not task:
+    # Check if task exists
+    cursor.execute('SELECT * FROM tasks WHERE id = ?', (task_id,))
+    row = cursor.fetchone()
+    
+    if not row:
         return jsonify({'error': 'Task not found'}), 404
     
-    tasks = [t for t in tasks if t['id'] != task_id]
+    # Delete task
+    cursor.execute('DELETE FROM tasks WHERE id = ?', (task_id,))
+    db.commit()
+    
     return jsonify({'message': 'Task deleted successfully'})
 
 @app.route('/about')
@@ -82,6 +188,9 @@ def health_check():
     })
 
 if __name__ == '__main__':
+    # Initialize database on startup
+    init_db()
+    
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_DEBUG', '0') == '1'
     

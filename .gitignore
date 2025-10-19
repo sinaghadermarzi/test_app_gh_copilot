@@ -6,6 +6,12 @@ __pycache__/
 # C extensions
 *.so
 
+# SQLite database (local state)
+tasks.db
+tasks.db-journal
+*.db
+*.db-journal
+
 # Distribution / packaging
 .Python
 build/
