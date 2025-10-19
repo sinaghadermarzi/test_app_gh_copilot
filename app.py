@@ -15,7 +15,40 @@ def get_db():
     if db is None:
         db = g._database = sqlite3.connect(DATABASE)
         db.row_factory = sqlite3.Row  # This enables column access by name
+        # Initialize database if it doesn't exist
+        _ensure_db_initialized(db)
     return db
+
+def _ensure_db_initialized(db):
+    """Ensure database schema exists"""
+    cursor = db.cursor()
+    # Check if tasks table exists
+    cursor.execute("""
+        SELECT name FROM sqlite_master 
+        WHERE type='table' AND name='tasks'
+    """)
+    if cursor.fetchone() is None:
+        # Table doesn't exist, create it
+        cursor.execute('''
+            CREATE TABLE tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                completed INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+        ''')
+        
+        # Insert default sample tasks
+        default_tasks = [
+            ("Learn Flask", 1, "2025-10-17"),
+            ("Build a web app", 0, "2025-10-17"),
+            ("Deploy to production", 0, "2025-10-17")
+        ]
+        cursor.executemany(
+            'INSERT INTO tasks (title, completed, created_at) VALUES (?, ?, ?)',
+            default_tasks
+        )
+        db.commit()
 
 @app.teardown_appcontext
 def close_connection(exception):
