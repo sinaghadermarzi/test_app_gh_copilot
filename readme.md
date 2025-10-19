@@ -6,6 +6,7 @@ A modern, responsive task management web application built with Flask, designed 
 
 - ✅ Create, read, update, and delete tasks (CRUD operations)
 - ✅ Mark tasks as completed/incomplete
+- ✅ **Persistent storage with SQLite database**
 - ✅ RESTful API endpoints
 - ✅ Responsive Bootstrap UI with Font Awesome icons
 - ✅ Interactive JavaScript functionality
@@ -14,10 +15,11 @@ A modern, responsive task management web application built with Flask, designed 
 
 ## 🛠️ Technologies Used
 
-- **Backend**: Python 3.11, Flask 2.3
+- **Backend**: Python 3.11, Flask 2.3, SQLite3
 - **Frontend**: HTML5, Bootstrap 5, JavaScript
 - **Icons**: Font Awesome 6
 - **Templating**: Jinja2
+- **Database**: SQLite (local persistent storage)
 - **Development**: VS Code Dev Container
 
 ## 🚀 Quick Start with Dev Container
@@ -68,11 +70,15 @@ docker-compose down
 test_app/
 ├── .devcontainer/          # Dev container configuration
 │   └── devcontainer.json
+├── .vscode/               # VS Code configuration
+│   └── launch.json        # Debug configurations
 ├── templates/              # Jinja2 HTML templates
 │   ├── base.html
 │   ├── index.html
 │   └── about.html
 ├── app.py                  # Main Flask application
+├── db_utils.py            # Database management utility
+├── tasks.db               # SQLite database (auto-created)
 ├── requirements.txt        # Python dependencies
 ├── run.sh                 # Startup script
 ├── docker-compose.yml     # Docker Compose configuration
@@ -149,13 +155,40 @@ The application supports the following environment variables (defined in `.env`)
 - `PORT`: Server port (default: 5000)
 - `HOST`: Server host (default: 0.0.0.0)
 
+## 💾 Database Management
+
+The application uses SQLite for persistent storage. A utility script is provided for database management:
+
+### View all tasks
+```bash
+python db_utils.py view
+```
+
+### Reset database to default state
+```bash
+python db_utils.py reset
+```
+
+### Clear all tasks
+```bash
+python db_utils.py clear
+```
+
+### Database Details
+- **File**: `tasks.db` (auto-created on first run)
+- **Location**: Project root directory
+- **Schema**: Single `tasks` table with columns: `id`, `title`, `completed`, `created_at`
+- **Persistence**: All tasks survive server restarts and page refreshes
+
 ## 🧪 Testing the Application
 
 ### Manual Testing
 1. Open http://localhost:5000
 2. Try creating, completing, and deleting tasks
-3. Test the responsive design on different screen sizes
-4. Check the About page for feature overview
+3. Refresh the page - tasks should persist
+4. Restart the server - tasks should still be there
+5. Test the responsive design on different screen sizes
+6. Check the About page for feature overview
 
 ### API Testing
 Use curl, Postman, or any REST client to test the API endpoints listed above.
@@ -164,11 +197,12 @@ Use curl, Postman, or any REST client to test the API endpoints listed above.
 
 For production deployment, consider:
 - Using a production WSGI server like Gunicorn
-- Adding a database (PostgreSQL, MySQL)
-- Implementing user authentication
-- Adding data persistence
-- Setting up proper logging
+- Migrating to PostgreSQL or MySQL for better concurrency
+- Implementing user authentication and multi-user support
+- Adding database migrations (e.g., Alembic)
+- Setting up proper logging and monitoring
 - Configuring environment-specific settings
+- Adding database backups
 
 ## 🤝 Contributing
 
