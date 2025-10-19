@@ -58,38 +58,11 @@ def close_connection(exception):
         db.close()
 
 def init_db():
-    """Initialize the database with schema"""
+    """Initialize the database with schema (for manual/CLI use)"""
     with app.app_context():
         db = get_db()
-        cursor = db.cursor()
-        
-        # Create tasks table
-        cursor.execute('''
-            CREATE TABLE IF NOT EXISTS tasks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                completed INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL
-            )
-        ''')
-        
-        # Check if table is empty and add default tasks
-        cursor.execute('SELECT COUNT(*) FROM tasks')
-        count = cursor.fetchone()[0]
-        
-        if count == 0:
-            # Insert default sample tasks
-            default_tasks = [
-                ("Learn Flask", 1, "2025-10-17"),
-                ("Build a web app", 0, "2025-10-17"),
-                ("Deploy to production", 0, "2025-10-17")
-            ]
-            cursor.executemany(
-                'INSERT INTO tasks (title, completed, created_at) VALUES (?, ?, ?)',
-                default_tasks
-            )
-        
         db.commit()
+        print("Database initialized successfully.")
 
 def dict_from_row(row):
     """Convert sqlite3.Row to dictionary"""
